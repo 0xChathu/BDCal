@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Age · Chathu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0c0c0e;
+      --surface:  #131316;
+      --border:   rgba(255,255,255,0.06);
+      --accent:   #c9a96e;
+      --accent2:  #8fa3bf;
+      --text:     #e8e4dc;
+      --muted:    rgba(232,228,220,0.38);
+      --glow:     rgba(201,169,110,0.12);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ambient glow blobs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(201,169,110,0.07) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      animation: drift1 18s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(143,163,191,0.06) 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+      animation: drift2 22s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate(60px, 80px); } }
+    @keyframes drift2 { to { transform: translate(-50px, -60px); } }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(680px, 94vw);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 52px 56px 44px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 32px 80px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(13px, 2vw, 14px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+    .dot-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, var(--accent) 0%, transparent 100%);
+      opacity: 0.2;
+      margin-bottom: 2px;
+    }
+    .bday-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* big number grid */
+    .age-grid {
+      margin: 36px 0 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px 12px;
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .unit:nth-child(1) { animation-delay:.05s }
+    .unit:nth-child(2) { animation-delay:.10s }
+    .unit:nth-child(3) { animation-delay:.15s }
+    .unit:nth-child(4) { animation-delay:.20s }
+    .unit:nth-child(5) { animation-delay:.25s }
+    .unit:nth-child(6) { animation-delay:.30s }
+
+    .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 400;
+      font-size: clamp(46px, 8vw, 72px);
+      line-height: 1;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      transition: color 0.15s;
+    }
+    /* seconds & minutes pulse subtly */
+    .num.live { color: var(--accent); }
+
+    .label {
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0 20px;
+    }
+
+    /* live timestamp */
+    .timestamp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pulse-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(201,169,110,0.4); }
+      50%      { opacity:.6; box-shadow: 0 0 0 5px rgba(201,169,110,0); }
+    }
+    .now-label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    #live-time {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent2);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <div class="header">
+      <span class="title">Age</span>
+      <div class="dot-line"></div>
+      <span class="bday-label">Born 1 Oct 2004 · 11:30 AM</span>
+    </div>
+
+    <div class="age-grid">
+      <div class="unit">
+        <div class="num" id="years">--</div>
+        <div class="label">Years</div>
+      </div>
+      <div class="unit">
+        <div class="num" id="months">--</div>
+        <div class="label">Months</div>
+      </div>
+      <div class="unit">
+        <div class="num" id="days">--</div>
+        <div class="label">Days</div>
+      </div>
+      <div class="unit">
+        <div class="num" id="hours">--</div>
+        <div class="label">Hours</div>
+      </div>
+      <div class="unit">
+        <div class="num" id="minutes">--</div>
+        <div class="label">Minutes</div>
+      </div>
+      <div class="unit">
+        <div class="num live" id="seconds">--</div>
+        <div class="label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="timestamp-row">
+      <div class="pulse-dot"></div>
+      <div class="now-label">Live&nbsp;·&nbsp;Updates every second</div>
+      <div id="live-time">—</div>
+    </div>
+
+  </div>
+
+  <script>
+    const BIRTH = new Date(2004, 9, 1, 11, 30, 0); // Oct = month 9 (0-indexed)
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function calcAge(now) {
+      let years  = now.getFullYear() - BIRTH.getFullYear();
+      let months = now.getMonth()    - BIRTH.getMonth();
+      let days   = now.getDate()     - BIRTH.getDate();
+      let hours  = now.getHours()    - BIRTH.getHours();
+      let mins   = now.getMinutes()  - BIRTH.getMinutes();
+      let secs   = now.getSeconds()  - BIRTH.getSeconds();
+
+      if (secs < 0)  { secs  += 60; mins--; }
+      if (mins < 0)  { mins  += 60; hours--; }
+      if (hours < 0) { hours += 24; days--; }
+      if (days < 0) {
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days  += prevMonth.getDate();
+        months--;
+      }
+      if (months < 0) { months += 12; years--; }
+
+      return { years, months, days, hours, mins, secs };
+    }
+
+    function update() {
+      const now = new Date();
+      const { years, months, days, hours, mins, secs } = calcAge(now);
+
+      document.getElementById('years').textContent   = years;
+      document.getElementById('months').textContent  = months;
+      document.getElementById('days').textContent    = days;
+      document.getElementById('hours').textContent   = pad(hours);
+      document.getElementById('minutes').textContent = pad(mins);
+      document.getElementById('seconds').textContent = pad(secs);
+
+      const fmt = now.toLocaleString('en-US', {
+        weekday:'short', year:'numeric', month:'short',
+        day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+      document.getElementById('live-time').textContent = fmt;
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
